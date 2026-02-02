@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar System Explorer Ultimate</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #05070a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background: #11141d;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 { color: #4fc3f7; margin-bottom: 5px; }
+        .subtitle { color: #888; margin-bottom: 25px; }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            background: #1e222d;
+            color: white;
+            border: 2px solid #4fc3f7;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .image-box {
+            background: black;
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .data-card {
+            text-align: left;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .data-item { 
+            margin: 15px 0; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .label { 
+            color: #4fc3f7; 
+            font-size: 0.85rem; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .value { 
+            font-size: 1.15rem; 
+            color: #ffffff;
+        }
+
+        .warning-box {
+            margin-top: 20px;
+            background: rgba(255, 82, 82, 0.15);
+            padding: 15px;
+            border-left: 4px solid #ff5252;
+            border-radius: 4px;
+        }
+        .warning-title { color: #ff5252; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; }
+        .warning-text { font-size: 0.95rem; line-height: 1.5; }
+
+        @media (max-width: 700px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Esploratore Planetario</h1>
+    <div class="subtitle">Dati fisici, orbitali e abitabilità</div>
+
+    <select id="planetSelector" onchange="updateApp()">
+        <option value="mercurio">Mercurio</option>
+        <option value="venere">Venere</option>
+        <option value="terra">Terra</option>
+        <option value="marte">Marte</option>
+        <option value="giove">Giove</option>
+        <option value="saturno">Saturno</option>
+        <option value="urano">Urano</option>
+        <option value="nettuno">Nettuno</option>
+    </select>
+
+    <div class="main-layout">
+        <div class="image-box">
+            <img id="planetImg" src="" alt="Pianeta">
+        </div>
+        <div class="data-card" id="dataBox">
+            </div>
+    </div>
+</div>
+
+<script>
+    const planets = {
+        mercurio: {
+            massa: "3.301 × 10²³ kg", raggio: "2,440 km", eccentricita: "0.2056",
+            distanza: "57.9 mln km", semiasse: "0.387 UA", lune: "0", 
+            rivoluzione: "88 giorni terrestri", 
+            rotazione: "58.6 giorni terrestri",
+            ostacolo: "Assenza di atmosfera e sbalzi termici estremi. Radiazioni solari letali.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Mercury_in_true_color.jpg/600px-Mercury_in_true_color.jpg"
+        },
+        venere: {
+            massa: "4.867 × 10²⁴ kg", raggio: "6,052 km", eccentricita: "0.0067",
+            distanza: "108.2 mln km", semiasse: "0.723 UA", lune: "0", 
+            rivoluzione: "224.7 giorni terrestri", 
+            rotazione: "243 giorni (moto retrogrado)",
+            ostacolo: "Pressione schiacciante, calore estremo (460°C) e piogge acide corrosive.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Venus_from_Mariner_10.jpg/600px-Venus_from_Mariner_10.jpg"
+        },
+        terra: {
+            massa: "5.972 × 10²⁴ kg", raggio: "6,371 km", eccentricita: "0.0167",
+            distanza: "149.6 mln km", semiasse: "1.000 UA", lune: "1", 
+            rivoluzione: "365.25 giorni", 
+            rotazione: "23 ore, 56 min, 4 sec",
+            ostacolo: "Nessuno: condizioni ottimali per la vita biologica complessa.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/600px-The_Earth_seen_from_Apollo_17.jpg"
+        },
+        marte: {
+            massa: "6.417 × 10²³ kg", raggio: "3,390 km", eccentricita: "0.0934",
+            distanza: "227.9 mln km", semiasse: "1.524 UA", lune: "2", 
+            rivoluzione: "687 giorni terrestri", 
+            rotazione: "24 ore e 37 min",
+            ostacolo: "Atmosfera quasi assente, freddo siderale e radiazioni ionizzanti.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/OSIRIS_Mars_true_color.jpg/600px-OSIRIS_Mars_true_color.jpg"
+        },
+        giove: {
+            massa: "1.898 × 10²⁷ kg", raggio: "69,911 km", eccentricita: "0.0484",
+            distanza: "778.6 mln km", semiasse: "5.203 UA", lune: "95", 
+            rivoluzione: "11.86 anni terrestri", 
+            rotazione: "9 ore e 55 min",
+            ostacolo: "Superficie solida assente, gravità e pressione immense, radiazioni letali.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Jupiter_and_its_shrunken_Great_Red_Spot.jpg/600px-Jupiter_and_its_shrunken_Great_Red_Spot.jpg"
+        },
+        saturno: {
+            massa: "5.683 × 10²⁶ kg", raggio: "58,232 km", eccentricita: "0.0541",
+            distanza: "1.43 mld km", semiasse: "9.537 UA", lune: "146", 
+            rivoluzione: "29.45 anni terrestri", 
+            rotazione: "10 ore e 33 min",
+            ostacolo: "Composizione gassosa, venti estremi e temperature glaciali nell'alta atmosfera.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/600px-Saturn_during_Equinox.jpg"
+        },
+        urano: {
+            massa: "8.681 × 10²⁵ kg", raggio: "25,362 km", eccentricita: "0.0472",
+            distanza: "2.87 mld km", semiasse: "19.191 UA", lune: "28", 
+            rivoluzione: "84.01 anni terrestri", 
+            rotazione: "17 ore e 14 min (moto retrogrado)",
+            ostacolo: "Freddo estremo (-224°C) e un'atmosfera tossica di idrogeno, elio e metano.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Uranus2.jpg/600px-Uranus2.jpg"
+        },
+        nettuno: {
+            massa: "1.024 × 10²⁶ kg", raggio: "24,622 km", eccentricita: "0.0086",
+            distanza: "4.50 mld km", semiasse: "30.069 UA", lune: "16", 
+            rivoluzione: "164.79 anni terrestri", 
+            rotazione: "16 ore e 6 min",
+            ostacolo: "Oscurità quasi totale, venti supersonici e distanza insormontabile per i soccorsi.",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Neptune_Full.jpg/600px-Neptune_Full.jpg"
+        }
+    };
+
+    function updateApp() {
+        const choice = document.getElementById('planetSelector').value;
+        const d = planets[choice];
+        
+        document.getElementById('planetImg').src = d.img;
+        document.getElementById('dataBox').innerHTML = `
+            <div class="data-item">
+                <span class="label">Massa e Raggio</span>
+                <span class="value">${d.massa} | ${d.raggio}</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Periodo di Rivoluzione (Anno)</span>
+                <span class="value">⏳ ${d.rivoluzione}</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Periodo di Rotazione (Giorno)</span>
+                <span class="value">🔄 ${d.rotazione}</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Distanza Sole e Semiasse</span>
+                <span class="value">${d.distanza} (${d.semiasse})</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Eccentricità Orbita</span>
+                <span class="value">${d.eccentricita}</span>
+            </div>
+            <div class="data-item">
+                <span class="label">Lune Totali</span>
+                <span class="value">🌕 ${d.lune}</span>
+            </div>
+            <div class="warning-box">
+                <div class="warning-title">⚠️ OSTACOLI ALLA VITA:</div>
+                <div class="warning-text">${d.ostacolo}</div>
+            </div>
+        `;
+    }
+
+    updateApp();
+</script>
+
+</body>
+</html>
